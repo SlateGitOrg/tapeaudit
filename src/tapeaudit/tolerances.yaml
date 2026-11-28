@@ -1,0 +1,22 @@
+# Per-field comparison rules. Every tolerance is explicit: a difference inside it is
+# never an exception, so rounding noise cannot inflate the exception rate.
+#   exact       values must be identical after trimming
+#   abs_tol     |tape - file| <= tolerance
+#   recomputed  tape value vs numerator / denominator recomputed from the loan file,
+#               |tape - recomputed| <= tolerance
+#   identifier  tape value must be a valid VIN and equal the file VIN
+fields:
+  origination_date: { rule: exact }
+  fico: { rule: exact }
+  state: { rule: exact }
+  term: { rule: exact }
+  original_balance: { rule: abs_tol, tolerance: 1.00 }
+  current_balance: { rule: abs_tol, tolerance: 1.00 }
+  amount_financed: { rule: abs_tol, tolerance: 1.00 }
+  apr: { rule: abs_tol, tolerance: 0.0005 }
+  ltv:
+    rule: recomputed
+    tolerance: 0.005
+    numerator: amount_financed
+    denominator: vehicle_value
+  vin: { rule: identifier }
